@@ -8,19 +8,22 @@
  *
  * Auth: set CAPTAPI_API_KEY to your `capt_live_...` / `capt_test_...` key.
  * Base URL override (optional): CAPTAPI_BASE_URL (default https://api.captapi.com).
+ * Tool filter (optional): CAPTAPI_PLATFORMS=instagram,tiktok registers only
+ * those platforms' tools plus account and utilities (see ./platforms.ts).
  */
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { ENDPOINTS, describe, type Endpoint, type ToolParam } from "./catalog.js";
+import { resolvePlatforms } from "./platforms.js";
 
 const API_KEY = process.env.CAPTAPI_API_KEY?.trim();
 const BASE_URL = (
   process.env.CAPTAPI_BASE_URL?.trim() || "https://api.captapi.com"
 ).replace(/\/$/, "");
 
-const VERSION = "0.1.0";
+const VERSION = "0.7.2";
 
 type ToolArgs = Record<string, string | number | boolean | undefined>;
 
@@ -31,9 +34,10 @@ function fieldFor(p: ToolParam): z.ZodTypeAny {
     base = z.number().int().positive();
   } else if (p.type === "boolean") {
     base = z.boolean();
-  } else if (p.name === "url") {
-    base = z.string().url();
   } else {
+    // Plain string, including `url`: many endpoints accept an @handle,
+    // username or id there, so no .url() (it emits format: "uri" and
+    // rejects handles at runtime).
     base = z.string();
   }
   base = base.describe(p.description);
@@ -47,6 +51,38 @@ function inputSchema(e: Endpoint): Record<string, z.ZodTypeAny> {
     shape[p.name] = fieldFor(p);
   }
   return shape;
+}
+
+const FALLBACK_UPGRADE_URL =
+  "https://captapi.com/pricing?utm_source=mcp&utm_medium=insufficient_credits&utm_campaign=credits_exhausted";
+
+/**
+ * 402 for an agent: one sentence it can pass to the user verbatim, then the
+ * link from the API's own 402 body (free → pricing, paid → billing).
+ */
+export function outOfCreditsText(body: unknown): string {
+  let url = FALLBACK_UPGRADE_URL;
+  let remaining: unknown;
+  const err =
+    body && typeof body === "object" && "error" in body
+      ? (body as { error: unknown }).error
+      : undefined;
+  if (err && typeof err === "object") {
+    const raw = (err as { upgradeUrl?: unknown }).upgradeUrl;
+    if (typeof raw === "string" && raw.startsWith("https://")) {
+      url = raw.replace("utm_source=api", "utm_source=mcp");
+    }
+    remaining = (err as { creditsRemaining?: unknown }).creditsRemaining;
+  }
+  const sentence =
+    typeof remaining === "number" && remaining > 0
+      ? `Your Captapi account has ${remaining} ${remaining === 1 ? "credit" : "credits"} left, which is not enough for this request; add credits or upgrade to continue.`
+      : "Your Captapi account is out of credits; add credits or upgrade to continue.";
+  return (
+    `${sentence} ${url}\n\n` +
+    "(HTTP 402 insufficient_credits. No credits were charged. Retrying will " +
+    "return the same error until the balance is topped up.)"
+  );
 }
 
 async function callEndpoint(e: Endpoint, args: ToolArgs) {
@@ -104,6 +140,13 @@ async function callEndpoint(e: Endpoint, args: ToolArgs) {
     body = raw;
   }
 
+  if (res.status === 402) {
+    return {
+      isError: true as const,
+      content: [{ type: "text" as const, text: outOfCreditsText(body) }],
+    };
+  }
+
   if (!res.ok) {
     const detail =
       body && typeof body === "object" && "detail" in body
@@ -112,9 +155,6 @@ async function callEndpoint(e: Endpoint, args: ToolArgs) {
     let hint = "";
     if (res.status === 401)
       hint = " Check that CAPTAPI_API_KEY is a valid, non-revoked key.";
-    else if (res.status === 402)
-      hint =
-        " You are out of credits. Top up at https://captapi.com/dashboard/billing.";
     else if (res.status === 429)
       hint = " Rate limit reached — slow down or upgrade your plan.";
     return {
@@ -146,7 +186,19 @@ async function main() {
     version: VERSION,
   });
 
-  for (const e of ENDPOINTS) {
+  const selection = resolvePlatforms(process.env.CAPTAPI_PLATFORMS, ENDPOINTS);
+  if (selection.unknown.length > 0) {
+    console.error(
+      `[captapi-mcp] CAPTAPI_PLATFORMS has unknown platform(s): ${selection.unknown.join(", ")}. ` +
+        `Valid ids: ${selection.valid.join(", ")}.`,
+    );
+    process.exit(1);
+  }
+  const tools = selection.platforms
+    ? ENDPOINTS.filter((e) => selection.platforms!.has(e.platform))
+    : ENDPOINTS;
+
+  for (const e of tools) {
     server.registerTool(
       e.tool,
       {
@@ -161,7 +213,7 @@ async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
   console.error(
-    `[captapi-mcp] ready on stdio — ${ENDPOINTS.length} tools, base ${BASE_URL}` +
+    `[captapi-mcp] ready on stdio — ${tools.length} tools, base ${BASE_URL}` +
       (API_KEY ? "" : " (warning: CAPTAPI_API_KEY not set)"),
   );
 }

@@ -1,20 +1,22 @@
 # Captapi MCP server
 
+[![CDCStream/captapi-mcp MCP server](https://glama.ai/mcp/servers/CDCStream/captapi-mcp/badges/score.svg)](https://glama.ai/mcp/servers/CDCStream/captapi-mcp)
+
 Captapi's hosted [Model Context Protocol](https://modelcontextprotocol.io) server gives Claude, Cursor, VS Code and other MCP clients read access to public social media data through one API key. Each Captapi REST endpoint is exposed as one MCP tool that returns JSON.
 
-This repository holds documentation and the registry manifest only. It contains no server source code.
+This repository mirrors the source of the [`@captapi/mcp`](https://www.npmjs.com/package/@captapi/mcp) npm package (the stdio server in `src/`) and the registry manifest (`server.json`). The hosted endpoint below serves the same tools.
 
 - **Endpoint:** `https://api.captapi.com/mcp`
 - **Transport:** Streamable HTTP (stateless, JSON-RPC over `POST`)
 - **Auth:** `Authorization: Bearer <key>` or `x-api-key: <key>`
-- **Official MCP Registry:** [`io.github.CDCStream/captapi`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.CDCStream/captapi)
+- **Official MCP Registry:** [`io.github.CDCStream/captapi`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.CDCStream/captapi&version=latest)
 - **Docs:** [captapi.com/docs/integrations](https://captapi.com/docs/integrations)
 
 ## What the tools cover
 
 Public data only: nothing behind a login. For LinkedIn, only pages visible without signing in.
 
-As of October 2026 the server lists 178 tools. Tool names follow `<platform>_<action>`, for example `youtube_transcript`, `tiktok_comments` or `instagram_profile`.
+Tool names follow `<platform>_<action>`, for example `youtube_transcript`, `tiktok_comments` or `instagram_profile`.
 
 **Platforms:** TikTok, YouTube, Facebook, Instagram, GitHub, LinkedIn, Reddit, X (Twitter), Spotify, Threads, Rumble, Pinterest, Twitch, Google Maps, Truth Social, Kwai, SoundCloud, Bluesky, Snapchat, Kick, Amazon shop pages, and link-in-bio pages (Linktree, Linkme, Linkbio, Pillar, Komi).
 

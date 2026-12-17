@@ -1,8 +1,8 @@
 {
   "name": "@captapi/mcp",
-  "version": "0.5.0",
+  "version": "0.7.2",
   "mcpName": "io.github.CDCStream/captapi",
-  "description": "Official Captapi MCP server — give Claude, Cursor, and any MCP-compatible AI agent access to 179 social, web, and account endpoints across 33 platforms (YouTube, TikTok, Instagram, Facebook, X, Reddit, Threads, Bluesky, Pinterest, LinkedIn, Rumble, Truth Social, Kick, Kwai, Komi, Pillar, Linkbio, Linkme, Google Maps, Amazon Shop).",
+  "description": "Official Captapi MCP server — give Claude, Cursor, and any MCP-compatible AI agent access to 179 social, web, and account endpoints across 34 platforms (YouTube, TikTok, Instagram, Facebook, X, Reddit, Threads, Bluesky, Pinterest, LinkedIn, Rumble, Truth Social, Kick, Kwai, Komi, Pillar, Linkbio, Linkme, Google Maps, Amazon Shop).",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -39,7 +39,8 @@
   "homepage": "https://captapi.com",
   "repository": {
     "type": "git",
-    "url": "https://github.com/CDCStream/captapi-mcp.git"
+    "url": "https://github.com/CDCStream/captapi.git",
+    "directory": "packages/captapi-mcp"
   },
   "scripts": {
     "build": "tsc",

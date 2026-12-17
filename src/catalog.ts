@@ -36,7 +36,8 @@ export type Platform =
   | "pillar"
   | "linkbio"
   | "linkme"
-  | "google_maps";
+  | "google_maps"
+  | "website";
 
 export interface ToolParam {
   name: string;
@@ -189,7 +190,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "Get comments on any YouTube video — text, author, likes, and truncated publishedTimeApprox from the relative label, with cursor pagination (nextCursor + hasMore). Flat 2 credits per call; 0 when the video has comments turned off (commentsDisabled: true).",
+    "summary": "Get comments on any YouTube video — text, author, likes, and truncated publishedTimeApprox from the relative label, with cursor pagination (nextCursor + hasMore). totalComments carries totalCommentsIsApproximate (true when YouTube shows a rounded count such as 2.4K). Flat 2 credits per call; 0 when the video has comments turned off (commentsDisabled: true).",
     "params": [
       {
         "name": "url",
@@ -315,7 +316,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "Channel uploads with cursor pagination — exact publishedAt from reel_item_watch (same as channel-shorts).",
+    "summary": "Channel uploads with cursor pagination — exact publishedAt (same as channel-shorts).",
     "params": [
       {
         "name": "url",
@@ -585,7 +586,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "q",
         "type": "string",
         "required": false,
-        "description": "Optional topic seed for the Shorts recommendation sequence. Omit (or pass trending/shorts) for the default reel feed — not a keyword search."
+        "description": "Optional topic. With q, the rows are the Shorts that YouTube's Shorts search returns for it, in YouTube's order (not ranked by views); a topic with no Shorts returns an empty list at 0 credits. Omit (or pass trending/shorts) for the default recommendation feed."
       },
       {
         "name": "limit",
@@ -636,8 +637,8 @@ export const ENDPOINTS: Endpoint[] = [
     "platform": "youtube",
     "name": "YouTube Hashtag Search",
     "path": "/v1/youtube/hashtag-search",
-    "credits": 20,
-    "costLabel": "~20 credits (1/result)",
+    "credits": 10,
+    "costLabel": "~10 credits (1/result)",
     "billOnCacheHit": false,
     "summary": "Videos from youtube.com/hashtag/{name} — nested channel{}, viewCountIsApproximate. Not keyword search.",
     "params": [
@@ -651,7 +652,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 20, max 200). Returns a single window; use limit to size it. No cursor. Billed per result."
+        "description": "Max items to return (default 10, max 200). Returns a single window; use limit to size it. No cursor. Billed per result."
       },
       {
         "name": "cache",
@@ -844,13 +845,13 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "Transcript",
+    "summary": "Transcribe a public TikTok video to text: the full transcript, timestamped segments and the spoken language as JSON.",
     "params": [
       {
         "name": "url",
         "type": "string",
         "required": true,
-        "description": "Public TikTok video URL, e.g. https://www.tiktok.com/@khaby.lame/video/7646812028874673439. Not a YouTube/Instagram/Facebook URL. The URL platform must match this endpoint's platform. Do not pass cross-platform URLs, e.g. YouTube to TikTok, Instagram to Facebook, LinkedIn to X/Twitter, or Pinterest to Rumble."
+        "description": "Public TikTok video or photo-carousel URL, e.g. https://www.tiktok.com/@khaby.lame/video/7646812028874673439 or https://www.tiktok.com/@user/photo/ID (the url channel-posts returns for mediaType photo). Not a YouTube/Instagram/Facebook URL. The URL platform must match this endpoint's platform. Do not pass cross-platform URLs, e.g. YouTube to TikTok, Instagram to Facebook, LinkedIn to X/Twitter, or Pinterest to Rumble."
       },
       {
         "name": "language",
@@ -880,7 +881,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "url",
         "type": "string",
         "required": true,
-        "description": "Public TikTok video URL, e.g. https://www.tiktok.com/@khaby.lame/video/7646812028874673439. Not a YouTube/Instagram/Facebook URL. The URL platform must match this endpoint's platform. Do not pass cross-platform URLs, e.g. YouTube to TikTok, Instagram to Facebook, LinkedIn to X/Twitter, or Pinterest to Rumble."
+        "description": "Public TikTok video or photo-carousel URL, e.g. https://www.tiktok.com/@khaby.lame/video/7646812028874673439 or https://www.tiktok.com/@user/photo/ID (the url channel-posts returns for mediaType photo). Not a YouTube/Instagram/Facebook URL. The URL platform must match this endpoint's platform. Do not pass cross-platform URLs, e.g. YouTube to TikTok, Instagram to Facebook, LinkedIn to X/Twitter, or Pinterest to Rumble."
       },
       {
         "name": "language",
@@ -910,7 +911,13 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "url",
         "type": "string",
         "required": true,
-        "description": "Public TikTok video URL, e.g. https://www.tiktok.com/@khaby.lame/video/7646812028874673439. Not a YouTube/Instagram/Facebook URL. The URL platform must match this endpoint's platform. Do not pass cross-platform URLs, e.g. YouTube to TikTok, Instagram to Facebook, LinkedIn to X/Twitter, or Pinterest to Rumble."
+        "description": "Public TikTok video or photo-carousel URL, e.g. https://www.tiktok.com/@khaby.lame/video/7646812028874673439 or https://www.tiktok.com/@user/photo/ID (the url channel-posts returns for mediaType photo). Not a YouTube/Instagram/Facebook URL. The URL platform must match this endpoint's platform. Do not pass cross-platform URLs, e.g. YouTube to TikTok, Instagram to Facebook, LinkedIn to X/Twitter, or Pinterest to Rumble."
+      },
+      {
+        "name": "brand",
+        "type": "string",
+        "required": false,
+        "description": "Optional: up to 5 brand names, comma-separated (e.g. Sephora,Fenty Beauty). Each named brand found in a post's tagged accounts, hashtags or caption words is added to that post's brandMentions. Matching ignores case and accents; a tagged account or hashtag counts when it is the brand or the brand plus a region or shopping word (sephora.de, #sephorahaul). Caption words cannot tell a brand that is also an everyday word (Dove, Apple, Target) from the word itself. Without it, brandMentions only lists brands named after a sponsor phrase. No extra credits."
       },
       {
         "name": "cache",
@@ -928,13 +935,13 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "TikTok comments — clean schema plus authorName, stable authorId/authorSecUid and commentLanguage for listening loops. Unresolvable videos are 404 at 0 credits.",
+    "summary": "The TikTok Comments API works as a comment scraper you don't have to run: send a public video URL and get text, author, likes, language and time as JSON, page by page.",
     "params": [
       {
         "name": "url",
         "type": "string",
         "required": true,
-        "description": "Public TikTok video URL, e.g. https://www.tiktok.com/@khaby.lame/video/7646812028874673439. Not a YouTube/Instagram/Facebook URL. The URL platform must match this endpoint's platform. Do not pass cross-platform URLs, e.g. YouTube to TikTok, Instagram to Facebook, LinkedIn to X/Twitter, or Pinterest to Rumble."
+        "description": "Public TikTok video or photo-carousel URL, e.g. https://www.tiktok.com/@khaby.lame/video/7646812028874673439 or https://www.tiktok.com/@user/photo/ID (the url channel-posts returns for mediaType photo). Not a YouTube/Instagram/Facebook URL. The URL platform must match this endpoint's platform. Do not pass cross-platform URLs, e.g. YouTube to TikTok, Instagram to Facebook, LinkedIn to X/Twitter, or Pinterest to Rumble."
       },
       {
         "name": "limit",
@@ -976,7 +983,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "raw",
         "type": "boolean",
         "required": false,
-        "description": "Set true to include TikTok's upstream user/statsV2 blob under raw, plus createTimeUnix (unix twin of createTime). Default false — curated fields only."
+        "description": "Set true to include TikTok's raw user data under raw, plus createTimeUnix (unix twin of createTime). Default false — curated fields only."
       },
       {
         "name": "cache",
@@ -1012,7 +1019,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "raw",
         "type": "boolean",
         "required": false,
-        "description": "Set true to include TikTok's upstream user/statsV2 blob under raw. Default false — curated fields only."
+        "description": "Set true to include TikTok's raw user data under raw. Default false — curated fields only."
       },
       {
         "name": "cache",
@@ -1114,7 +1121,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "Latest videos from a TikTok profile, cursor-paginated. Flat 2 credits; failures are 0 credits.",
+    "summary": "Latest videos from a TikTok profile, cursor-paginated, with isPinned, caption mention text and brand signals (promoCodes, brandMentions). Flat 2 credits; failures are 0 credits.",
     "params": [
       {
         "name": "url",
@@ -1133,6 +1140,12 @@ export const ENDPOINTS: Endpoint[] = [
         "type": "string",
         "required": false,
         "description": "Pagination cursor. Leave empty for the first page; then pass the nextCursor value returned in the previous response (TikTok's max_cursor timestamp, e.g. 1783614676000). A null nextCursor means the end of the list."
+      },
+      {
+        "name": "brand",
+        "type": "string",
+        "required": false,
+        "description": "Optional: up to 5 brand names, comma-separated (e.g. Sephora,Fenty Beauty). Each named brand found in a post's tagged accounts, hashtags or caption words is added to that post's brandMentions. Matching ignores case and accents; a tagged account or hashtag counts when it is the brand or the brand plus a region or shopping word (sephora.de, #sephorahaul). Caption words cannot tell a brand that is also an everyday word (Dove, Apple, Target) from the word itself. Without it, brandMentions only lists brands named after a sponsor phrase. No extra credits."
       },
       {
         "name": "cache",
@@ -1156,7 +1169,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "url",
         "type": "string",
         "required": true,
-        "description": "Public TikTok video URL, e.g. https://www.tiktok.com/@khaby.lame/video/7646812028874673439. Not a YouTube/Instagram/Facebook URL. The URL platform must match this endpoint's platform. Do not pass cross-platform URLs, e.g. YouTube to TikTok, Instagram to Facebook, LinkedIn to X/Twitter, or Pinterest to Rumble."
+        "description": "Public TikTok video or photo-carousel URL, e.g. https://www.tiktok.com/@khaby.lame/video/7646812028874673439 or https://www.tiktok.com/@user/photo/ID (the url channel-posts returns for mediaType photo). Not a YouTube/Instagram/Facebook URL. The URL platform must match this endpoint's platform. Do not pass cross-platform URLs, e.g. YouTube to TikTok, Instagram to Facebook, LinkedIn to X/Twitter, or Pinterest to Rumble."
       },
       {
         "name": "commentId",
@@ -1285,6 +1298,12 @@ export const ENDPOINTS: Endpoint[] = [
         "description": "Pagination cursor. Leave empty for the first page; then pass the nextCursor value returned in the previous response. hasMore is true only when nextCursor is present."
       },
       {
+        "name": "brand",
+        "type": "string",
+        "required": false,
+        "description": "Optional: up to 5 brand names, comma-separated (e.g. Sephora,Fenty Beauty). Each named brand found in a post's tagged accounts, hashtags or caption words is added to that post's brandMentions. Matching ignores case and accents; a tagged account or hashtag counts when it is the brand or the brand plus a region or shopping word (sephora.de, #sephorahaul). Caption words cannot tell a brand that is also an everyday word (Dove, Apple, Target) from the word itself. Without it, brandMentions only lists brands named after a sponsor phrase. No extra credits."
+      },
+      {
         "name": "cache",
         "type": "boolean",
         "required": false,
@@ -1321,6 +1340,12 @@ export const ENDPOINTS: Endpoint[] = [
         "description": "Pagination cursor. Leave 0 for the first page; then pass nextCursor from the previous response. TikTok may return duplicates across pages."
       },
       {
+        "name": "brand",
+        "type": "string",
+        "required": false,
+        "description": "Optional: up to 5 brand names, comma-separated (e.g. Sephora,Fenty Beauty). Each named brand found in a post's tagged accounts, hashtags or caption words is added to that post's brandMentions. Matching ignores case and accents; a tagged account or hashtag counts when it is the brand or the brand plus a region or shopping word (sephora.de, #sephorahaul). Caption words cannot tell a brand that is also an everyday word (Dove, Apple, Target) from the word itself. Without it, brandMentions only lists brands named after a sponsor phrase. No extra credits."
+      },
+      {
         "name": "cache",
         "type": "boolean",
         "required": false,
@@ -1333,8 +1358,8 @@ export const ENDPOINTS: Endpoint[] = [
     "platform": "tiktok",
     "name": "TikTok Search by Hashtag",
     "path": "/v1/tiktok/search/hashtag",
-    "credits": 14,
-    "costLabel": "~14 credits (0.7/result)",
+    "credits": 7,
+    "costLabel": "~7 credits (0.7/result)",
     "billOnCacheHit": false,
     "summary": "Videos from TikTok's /tag/{name} challenge feed — not keyword or username search. Cursor + hasMore.",
     "params": [
@@ -1348,7 +1373,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 20, max 100). Billed per result."
+        "description": "Max items to return (default 10, max 100). Billed per result."
       },
       {
         "name": "cursor",
@@ -1361,6 +1386,12 @@ export const ENDPOINTS: Endpoint[] = [
         "type": "string",
         "required": false,
         "description": "Two-letter ISO 3166-1 country code. Default US. Accepted for compatibility; does not filter results by country."
+      },
+      {
+        "name": "brand",
+        "type": "string",
+        "required": false,
+        "description": "Optional: up to 5 brand names, comma-separated (e.g. Sephora,Fenty Beauty). Each named brand found in a post's tagged accounts, hashtags or caption words is added to that post's brandMentions. Matching ignores case and accents; a tagged account or hashtag counts when it is the brand or the brand plus a region or shopping word (sephora.de, #sephorahaul). Caption words cannot tell a brand that is also an everyday word (Dove, Apple, Target) from the word itself. Without it, brandMentions only lists brands named after a sponsor phrase. No extra credits."
       },
       {
         "name": "cache",
@@ -1379,7 +1410,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 1,
     "costLabel": "1 credit",
     "billOnCacheHit": false,
-    "summary": "Search TikTok users — distinct creators only, id + secUid, per-counter isApproximate flags, cursor pagination.",
+    "summary": "Find TikTok creators by keyword — distinct authors ranking for the query, id + secUid, per-counter isApproximate flags, cursor pagination.",
     "params": [
       {
         "name": "q",
@@ -1400,12 +1431,6 @@ export const ENDPOINTS: Endpoint[] = [
         "description": "Pagination cursor. Omit (or pass 0) for the first page; then pass the nextCursor value from the previous response verbatim — it carries the search session, not just an offset. A null nextCursor means the end of the results."
       },
       {
-        "name": "fallback",
-        "type": "boolean",
-        "required": false,
-        "description": "Deprecated — no effect, removed on 2026-12-17. Sending it adds an X-Captapi-Warning response header. When native search is unavailable the response is an empty degraded page (0 credits)."
-      },
-      {
         "name": "cache",
         "type": "boolean",
         "required": false,
@@ -1419,9 +1444,9 @@ export const ENDPOINTS: Endpoint[] = [
     "name": "TikTok Song Details",
     "path": "/v1/tiktok/song-details",
     "credits": 1,
-    "costLabel": "1 credit (2 via fallback path)",
+    "costLabel": "1 credit (2 when source is extended)",
     "billOnCacheHit": false,
-    "summary": "TikTok sound metadata — usageCount, artists[{id,secUid,handle}], audio{bpm,loudness,beats}, commerce rights (1 credit; 2 via the fallback path).",
+    "summary": "TikTok sound metadata — usageCount, artists[{id,secUid,handle}], audio{bpm,loudness,beats}, commerce rights (1 credit; 2 when source is extended).",
     "params": [
       {
         "name": "url",
@@ -1451,7 +1476,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "country",
         "type": "string",
         "required": false,
-        "description": "Two-letter ISO country (default US). For You: region-availability hint. Creative Center mode: chart market."
+        "description": "Two-letter ISO country (default US). For You: region-availability hint. Creative Center mode: chart market. country is a region hint for TikTok's feed, not a filter; results can include videos from other countries and languages."
       },
       {
         "name": "countryCode",
@@ -1463,13 +1488,13 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "orderBy",
         "type": "string",
         "required": false,
-        "description": "Creative Center sort: hot (views), like, comment, or repost. Unknown values are 400. vv/views/plays are aliases of hot — the response echoes the public name. Setting this (or period / page>1) switches from For You to the popular-videos chart. On a For You fallthrough the same sort is applied locally."
+        "description": "Creative Center sort: hot (views), like, comment, or repost. Unknown values are 400. vv/views/plays are aliases of hot — the response echoes the public name. Setting this (or period / page>1) switches from For You to the popular-videos chart. When the response is the For You feed, the same sort is applied locally."
       },
       {
         "name": "period",
         "type": "number",
         "required": false,
-        "description": "Lookback days: 7, 30, or 120 (180→120). Triggers chart mode. Every returned publishedAt is inside this window — a For You fallthrough is filtered the same way."
+        "description": "Lookback days: 7, 30, or 120 (180→120). Triggers chart mode. Every returned publishedAt is inside this window — a For You response is filtered the same way."
       },
       {
         "name": "page",
@@ -1499,7 +1524,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "Related TikTok hashtags — Creative Center chart when it answers, otherwise a disclosed niche fallback. Flat 2 credits.",
+    "summary": "Related TikTok hashtags — Creative Center chart when it answers (asOf = the chart's data date, stale when over 3 days old), otherwise a disclosed niche fallback. Flat 2 credits.",
     "params": [
       {
         "name": "country",
@@ -1541,7 +1566,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "query",
         "type": "string",
         "required": false,
-        "description": "Optional niche seed for co-occurrence + challenge/detail enrich. Omit, or pass trending, to try the Creative Center chart (10s cap); a miss falls through to related tags for fyp (source=niche_fallback) and opens a chart circuit for that country/period/page/industry. Later calls with the same chart parameters skip the chart (chartStatus=skipped_circuit_open) until the cooldown expires. Any other value skips the chart."
+        "description": "Optional niche seed for co-occurrence. Omit, or pass trending, to try the Creative Center chart (10s cap); a miss returns related tags for fyp (source=niche_fallback). For the same country/period/page/industry, later calls with the same chart parameters skip the chart (chartStatus=skipped_circuit_open) until the cooldown expires. Any other value skips the chart."
       },
       {
         "name": "limit",
@@ -1613,7 +1638,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "Creative Center creators + createTime / bioLinkRisk / ttSeller hydrate for partnership vetting.",
+    "summary": "Creative Center creators + createTime / bioLinkRisk / ttSeller for partnership vetting.",
     "params": [
       {
         "name": "country",
@@ -1727,7 +1752,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 1,
     "costLabel": "1 credit",
     "billOnCacheHit": false,
-    "summary": "Get an Instagram post, Reel or carousel — caption, likes, comments, views, media URLs, author, and per-slide children on carousels.",
+    "summary": "Get an Instagram post, Reel or carousel — caption, publish date, likes, comments, views, media URLs, author, per-slide children, and promo codes / disclosure words from the caption.",
     "params": [
       {
         "name": "url",
@@ -1748,10 +1773,10 @@ export const ENDPOINTS: Endpoint[] = [
     "platform": "instagram",
     "name": "Instagram Post Comments",
     "path": "/v1/instagram/comments",
-    "credits": 45,
-    "costLabel": "~45 credits (0.9/result)",
+    "credits": 9,
+    "costLabel": "~9 credits (0.9/result)",
     "billOnCacheHit": false,
-    "summary": "Session-paged Instagram comments — a logged-out 2-row preview of a larger thread is 503 SESSION_UNAVAILABLE at 0 credits.",
+    "summary": "An Instagram comments scraper as an API: send a public post or Reel URL and get each comment's text and author as JSON, plus like count and time when Instagram provides them.",
     "params": [
       {
         "name": "url",
@@ -1763,13 +1788,37 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 50, max 500). Billed per result."
+        "description": "Max items to return (default 10, max 500). Billed per result."
       },
       {
         "name": "cursor",
         "type": "string",
         "required": false,
-        "description": "Pagination cursor from the previous nextCursor ({mediaPk}:{minId}). Omit on the first page. hasMore is true when nextCursor is set, or when more exist and cannot be paged (nextCursor null + truncatedReason)."
+        "description": "Opaque pagination cursor: the previous response's nextCursor. Omit on the first page. hasMore is true when nextCursor is set, or when more exist and cannot be paged (nextCursor null + truncatedReason)."
+      },
+      {
+        "name": "sort",
+        "type": "string",
+        "required": false,
+        "description": "Comment order: popular (Instagram's ranking, the default when omitted) or recent (newest first). recent can fail more often than popular. The order is kept in nextCursor — pass the same sort on every page; a different one is 400."
+      },
+      {
+        "name": "minLength",
+        "type": "number",
+        "required": false,
+        "description": "Leave out comments shorter than this many characters (1–500; e.g. 3 drops single emojis). How length is counted is set by minLengthMode. Billed on the comments returned."
+      },
+      {
+        "name": "minLengthMode",
+        "type": "string",
+        "required": false,
+        "description": "How minLength counts: chars (default — Unicode code points of the trimmed text, so some emoji count as two: \"🏎️\" is the car plus a style marker, \"🔥\" is one) or letters (letters and digits only; emoji, spaces and punctuation do not count). Example: minLength=3&minLengthMode=letters drops \"🔥🔥🔥\" and \"ok 👍\" but keeps \"wow!!\"; with chars all three are kept."
+      },
+      {
+        "name": "skipEmojiOnly",
+        "type": "boolean",
+        "required": false,
+        "description": "Set true to leave out comments with no letter or digit (only emoji, symbols or punctuation, e.g. \"😍😍😍😍\"). Works alone or with minLength. Billed on the comments returned."
       },
       {
         "name": "cache",
@@ -1815,10 +1864,10 @@ export const ENDPOINTS: Endpoint[] = [
     "platform": "instagram",
     "name": "Instagram Channel Posts",
     "path": "/v1/instagram/channel-posts",
-    "credits": 6,
-    "costLabel": "~6 credits (0.3/result)",
+    "credits": 3,
+    "costLabel": "~3 credits (0.3/result)",
     "billOnCacheHit": false,
-    "summary": "Latest posts from a public Instagram profile — carousel children[], mediaCount, user{} in one call.",
+    "summary": "Latest posts from a public Instagram profile — carousel children[], mediaCount, isPinned, caption promo codes, user{} in one call.",
     "params": [
       {
         "name": "url",
@@ -1830,7 +1879,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 20, max 200). Billed per result."
+        "description": "Max items to return (default 10, max 200). Billed per result."
       },
       {
         "name": "cursor",
@@ -1852,10 +1901,10 @@ export const ENDPOINTS: Endpoint[] = [
     "platform": "instagram",
     "name": "Instagram Channel Reels",
     "path": "/v1/instagram/channel-reels",
-    "credits": 6,
-    "costLabel": "~6 credits (0.3/result)",
+    "credits": 3,
+    "costLabel": "~3 credits (0.3/result)",
     "billOnCacheHit": false,
-    "summary": "Latest Reels from a public Instagram profile — pass userId to skip resolve; ceil(n×0.3) credits; nextCursor + hasMore.",
+    "summary": "Latest Reels from a public Instagram profile — isPinned, optional since date filter, pass userId to skip resolve; ceil(n×0.3) credits; nextCursor + hasMore.",
     "params": [
       {
         "name": "url",
@@ -1867,19 +1916,25 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "userId",
         "type": "string",
         "required": false,
-        "description": "Instagram numeric user ID (e.g. 173560420). Skips handle→ID resolve (legacy sequential WPI alone could cost ~80s). Prefer when you already have the ID from basic-profile or profile-search."
+        "description": "Instagram numeric user ID (e.g. 173560420). Skips handle→ID resolve. Prefer when you already have the ID from basic-profile or profile-search."
       },
       {
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 20, max 200). Billed per result."
+        "description": "Max items to return (default 10, max 200). Billed per result."
       },
       {
         "name": "cursor",
         "type": "string",
         "required": false,
-        "description": "Pagination cursor. Leave empty for the first page; then pass nextCursor from the previous response (clips:{userId}:{opaque} on the native Reels path, or legacy {mediaId}_{userId}). Stop when hasMore is false."
+        "description": "Pagination cursor. Leave empty for the first page; then pass nextCursor from the previous response. Stop when hasMore is false."
+      },
+      {
+        "name": "since",
+        "type": "string",
+        "required": false,
+        "description": "Only Reels published on or after this ISO date or datetime (e.g. 2026-10-01 or 2026-10-01T00:00:00Z; no offset means UTC). Pinned Reels older than since are left out without ending the list; once a page reaches an older non-pinned Reel, hasMore is false. Reels with no known date are left out. Billed on the returned Reels."
       },
       {
         "name": "cache",
@@ -1898,7 +1953,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "Native tag feed first, slower fallback paths on a miss. Max 50. Flat 2 credits.",
+    "summary": "Reels by hashtag. Max 50. Flat 2 credits.",
     "params": [
       {
         "name": "q",
@@ -1952,7 +2007,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "cache",
         "type": "boolean",
         "required": false,
-        "description": "Default true (cache-first): serve the per-country response cache when present (TTL 4 hours). Every successful call costs 2 credits — including cache hits. Set false to force a live scrape (measured miss 45–75s, hard-capped at 110s). Raise client timeouts above 90s — n8n/Make defaults will fail a miss. The fresh result still refreshes the cache."
+        "description": "Default true (cache-first): serve the per-country response cache when present (TTL 4 hours). Every successful call costs 2 credits — including cache hits. Set false to force a fresh fetch (measured miss 45–75s, hard-capped at 110s). Raise client timeouts above 90s — n8n/Make defaults will fail a miss. The fresh result still refreshes the cache."
       }
     ]
   },
@@ -1997,8 +2052,8 @@ export const ENDPOINTS: Endpoint[] = [
     "platform": "instagram",
     "name": "Instagram Reels By Audio ID",
     "path": "/v1/instagram/reels-by-audio-id",
-    "credits": 28,
-    "costLabel": "~28 credits (1.4/result)",
+    "credits": 14,
+    "costLabel": "~14 credits (1.4/result)",
     "billOnCacheHit": false,
     "summary": "Is this Instagram sound trending? Reels that use it + isTrendingInClips / trendRank / rich music{}.",
     "params": [
@@ -2012,7 +2067,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 20, max 200). Billed per result."
+        "description": "Max items to return (default 10, max 200). Billed per result."
       },
       {
         "name": "cache",
@@ -2031,7 +2086,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "Hashtag Explore: native grid first, fallback path only on miss. Max 50. Flat 2 credits.",
+    "summary": "Use the Instagram Hashtag Search API as a hashtag scraper: send one tag and get up to 50 posts and Reels from its public hashtag page as JSON.",
     "params": [
       {
         "name": "q",
@@ -2067,7 +2122,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 1,
     "costLabel": "1 credit",
     "billOnCacheHit": false,
-    "summary": "Resolve a brand or @handle to one public Instagram profile — stable id, bio, links, and stats (not niche discovery).",
+    "summary": "Resolve a brand or @handle to one public Instagram profile — or search accounts by free text (mode=search).",
     "params": [
       {
         "name": "q",
@@ -2127,7 +2182,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "userId",
         "type": "string",
         "required": false,
-        "description": "Numeric Instagram user ID. Prefer when known — skips handle→ID resolve. When only userId is set we reverse-resolve the username so the WPI / profile-HTML shelf can still run."
+        "description": "Numeric Instagram user ID. Prefer when known — skips handle→ID resolve."
       },
       {
         "name": "cache",
@@ -2199,7 +2254,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "Facebook post or Reel — caption, engagement, author id, video{} playback, and music when Facebook exposes them.",
+    "summary": "Facebook post or Reel — caption, engagement + engagementAvailable, author id, video{} playback, and music when Facebook exposes them.",
     "params": [
       {
         "name": "url",
@@ -2253,7 +2308,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "url",
         "type": "string",
         "required": false,
-        "description": "Facebook post or Reel URL. Omit when feedbackId is set. The URL platform must match this endpoint's platform. A page/profile URL also works: Facebook renders the page's most recent post first, so you get that post's comments (each comment's url names the actual post)."
+        "description": "Facebook post or Reel URL. Omit when feedbackId is set. The URL platform must match this endpoint's platform. A page/profile URL also works: Facebook shows the page's most recent post first, so you get that post's comments (each comment's url names the actual post)."
       },
       {
         "name": "feedbackId",
@@ -2283,7 +2338,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "Facebook page profile — likes vs followers (distinct), talkingAbout, category, website, and public email.",
+    "summary": "Facebook page profile — followers, likes when the Page shows a like count, talkingAbout, category, website, and public email.",
     "params": [
       {
         "name": "url",
@@ -2307,7 +2362,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "Latest posts and Reels from a Facebook page — listingHits / timings.phase; 60s deadline, failures 0 credits.",
+    "summary": "Latest posts and Reels from a Facebook page — likes, comments, views, shares + engagementAvailable; 60s deadline, failures 0 credits.",
     "params": [
       {
         "name": "url",
@@ -2319,7 +2374,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 4, max 4). The logged-out listing hop is ~23–29s typical, hard-capped at 40s. Each hydrate is typically 6–10s (can be ~100ms when listing already carried the post) and is capped at 12s. The next-item fit check uses that 12s cap, not the typical 6–10s, so a call cannot exceed 60s. The loop stops when the next item would miss the 60s deadline and returns what it has (truncatedReason=hydrate-budget | deadline). Asking for 20 cannot return 20 inside that ceiling. Flat 2 credits per call."
+        "description": "Max items to return (default 4, max 4). The logged-out listing fetch is ~23–29s typical, hard-capped at 40s. Reading each post is typically 6–10s (can be ~100ms when listing already carried the post) and is capped at 12s. The next-item fit check uses that 12s cap, not the typical 6–10s, so a call cannot exceed 60s. The loop stops when the next item would miss the 60s deadline and returns what it has (truncatedReason=hydrate-budget | deadline). Asking for 20 cannot return 20 inside that ceiling. Flat 2 credits when at least half of limit comes back; fewer than half is 1 credit."
       },
       {
         "name": "cache",
@@ -2337,7 +2392,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "Latest Facebook page Reels — views, likes, comments, shares; newest-first without archive padding.",
+    "summary": "Latest Facebook page Reels — views (Reels-grid play count), likes, comments, shares + engagementAvailable; newest-first.",
     "params": [
       {
         "name": "url",
@@ -2364,8 +2419,8 @@ export const ENDPOINTS: Endpoint[] = [
     "platform": "facebook",
     "name": "Facebook Group Posts",
     "path": "/v1/facebook/group-posts",
-    "credits": 20,
-    "costLabel": "~20 credits (1/result)",
+    "credits": 10,
+    "costLabel": "~10 credits (1/result)",
     "billOnCacheHit": false,
     "summary": "Newest posts from a public Facebook group — caption, author, engagement, sortBy; 1 credit per post.",
     "params": [
@@ -2379,7 +2434,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max posts to return (default 20, max 200; up to 80 per call — above that you get 80 with truncatedReason per-call-cap). Billed 1 credit per returned post, minimum 2."
+        "description": "Max posts to return (default 10, max 200; up to 80 per call — above that you get 80 with truncatedReason per-call-cap). Billed 1 credit per returned post, minimum 2."
       },
       {
         "name": "sortBy",
@@ -2452,7 +2507,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 20, max 200). The public /photos grid is a single SSR batch (often ~8) — retrievableCount is that batch, not a promise Facebook will fill limit. Flat 2 credits per call."
+        "description": "Max items to return (default 20, max 200). The public /photos grid is a single batch (often ~8) — retrievableCount is that batch, not a promise Facebook will fill limit. Flat 2 credits per call."
       },
       {
         "name": "cache",
@@ -2530,7 +2585,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "cache",
         "type": "boolean",
         "required": false,
-        "description": "Set true to use the 1-hour profile cache (0 credits on hit). Default false — always fetch fresh. Prefer cacheMaxAge for 1d–30d."
+        "description": "Set true to use the 24-hour profile cache (0 credits on hit). Default false — always fetch fresh. Prefer cacheMaxAge for 1d–30d."
       },
       {
         "name": "cacheMaxAge",
@@ -2561,6 +2616,12 @@ export const ENDPOINTS: Endpoint[] = [
         "type": "number",
         "required": false,
         "description": "Max tweets to return (default 20, max 200). Twitter's public surface usually caps around ~100 most popular posts — not chronological latest. Flat 2 credits per call."
+      },
+      {
+        "name": "cursor",
+        "type": "string",
+        "required": false,
+        "description": "nextCursor from a previous response (an offset into the available window). Omit for the first page."
       },
       {
         "name": "cache",
@@ -2920,7 +2981,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "Recent Threads posts — engagement{views,likes,replies,reposts,quotes}, threadId/isReply. Flat 2 credits. source + timings.",
+    "summary": "Recent public Threads posts — text, publishedAt, like/reply/repost/quote counts, threadId/isReply, media[]. Flat 2 credits.",
     "params": [
       {
         "name": "url",
@@ -2950,7 +3011,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 1,
     "costLabel": "1 credit",
     "billOnCacheHit": false,
-    "summary": "Threads post — engagement (views when exposed), comments[], suggestedPosts[], threadId/isReply. Flat 1 credit.",
+    "summary": "One Threads post — text, author, like/reply/repost/quote counts, first page of public replies as comments[], media[]. Flat 1 credit.",
     "params": [
       {
         "name": "url",
@@ -2974,13 +3035,13 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "Threads keyword search — posts with engagement + media. orderBy relevant | post_dated | engagement. Flat 2 credits.",
+    "summary": "Threads keyword search — posts with like/reply/repost/quote counts + media. orderBy relevant | post_dated | engagement. Flat 2 credits.",
     "params": [
       {
         "name": "q",
         "type": "string",
         "required": true,
-        "description": "Keyword or phrase to search public Threads posts (min 2 characters)."
+        "description": "Keyword or phrase to search public Threads posts (min 2 characters). There is no language or country filter."
       },
       {
         "name": "limit",
@@ -2992,7 +3053,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "orderBy",
         "type": "string",
         "required": false,
-        "description": "Sort the fetched page: relevant (default, Meta Top / similar to query), post_dated (newest publishedAt first), or engagement (likes+replies+reposts+quotes+views). Unknown values are 400."
+        "description": "Sort the fetched page: relevant (default, Meta Top / similar to query), post_dated (newest publishedAt first), or engagement (likes+replies+reposts+quotes+views). Unknown values are 400. post_dated only reorders the posts this call fetched from Meta's Top results; it does not return the newest posts on Threads."
       },
       {
         "name": "cache",
@@ -3016,7 +3077,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "q",
         "type": "string",
         "required": true,
-        "description": "Keyword to find Threads users / creators (min 2 characters)."
+        "description": "Keyword to find Threads users / creators (min 2 characters). Returns the authors of matching posts (not a people search). limit is a maximum: fewer rows can be returned."
       },
       {
         "name": "limit",
@@ -3067,8 +3128,8 @@ export const ENDPOINTS: Endpoint[] = [
     "platform": "bluesky",
     "name": "Bluesky User Posts",
     "path": "/v1/bluesky/user-posts",
-    "credits": 3,
-    "costLabel": "~3 credits (0.1/result)",
+    "credits": 1,
+    "costLabel": "~1 credits (0.1/result)",
     "billOnCacheHit": false,
     "summary": "Author feed — posts and reposts (isRepost marked), quote/external/images embeds, opaque cursor.",
     "params": [
@@ -3082,7 +3143,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 25, max 100). Billed per result."
+        "description": "Max items to return (default 10, max 100). Billed per result."
       },
       {
         "name": "cursor",
@@ -3170,8 +3231,8 @@ export const ENDPOINTS: Endpoint[] = [
     "platform": "pinterest",
     "name": "Pinterest User Pins",
     "path": "/v1/pinterest/user-pins",
-    "credits": 13,
-    "costLabel": "~13 credits (0.5/result)",
+    "credits": 5,
+    "costLabel": "~5 credits (0.5/result)",
     "billOnCacheHit": false,
     "summary": "Pins from a Pinterest profile — offset cursor, pidgets window ~100.",
     "params": [
@@ -3185,13 +3246,13 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 25, max 200). Billed per result."
+        "description": "Max items to return (default 10, max 200). Billed per result."
       },
       {
         "name": "cursor",
         "type": "string",
         "required": false,
-        "description": "Pagination cursor. Leave empty for the first page; then pass the nextCursor value returned in the previous response (numeric offset, e.g. 25). A null nextCursor means the end of the retrievable window (pidgets ~100)."
+        "description": "Pagination cursor. Leave empty for the first page; then pass the nextCursor value returned in the previous response (numeric offset, e.g. 25). A null nextCursor means the end of the retrievable window (~100)."
       },
       {
         "name": "cache",
@@ -3207,10 +3268,10 @@ export const ENDPOINTS: Endpoint[] = [
     "platform": "pinterest",
     "name": "Pinterest Search",
     "path": "/v1/pinterest/search",
-    "credits": 13,
-    "costLabel": "~13 credits (0.5/result)",
+    "credits": 2,
+    "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "Keyword pin search — offset cursor, SERP window 40.",
+    "summary": "Keyword pin search — offset cursor, search window 40, flat 2 credits.",
     "params": [
       {
         "name": "q",
@@ -3222,13 +3283,13 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 25, max 200). Billed per result."
+        "description": "Max items to return (default 25, max 200). Flat 2 credits per call."
       },
       {
         "name": "cursor",
         "type": "string",
         "required": false,
-        "description": "Pagination cursor. Leave empty for the first page; then pass the nextCursor value returned in the previous response (numeric offset, e.g. 25). A null nextCursor means the end of the SERP window (max 40)."
+        "description": "Pagination cursor. Leave empty for the first page; then pass the nextCursor value returned in the previous response (numeric offset, e.g. 25). A null nextCursor means the end of the search window (max 40)."
       },
       {
         "name": "cache",
@@ -3236,16 +3297,15 @@ export const ENDPOINTS: Endpoint[] = [
         "required": false,
         "description": "Set true to serve from the 24h response cache (0 credits on hit). Default false — always fetch fresh."
       }
-    ],
-    "creditsPerResult": 0.5
+    ]
   },
   {
     "tool": "pinterest_board",
     "platform": "pinterest",
     "name": "Pinterest Board",
     "path": "/v1/pinterest/board",
-    "credits": 13,
-    "costLabel": "~13 credits (0.5/result)",
+    "credits": 5,
+    "costLabel": "~5 credits (0.5/result)",
     "billOnCacheHit": false,
     "summary": "Pins on a Pinterest board — saves, imageOriginal, destinationUrl, top-level author. ~0.5 credits/pin.",
     "params": [
@@ -3259,13 +3319,13 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 25, max 200). Billed per result."
+        "description": "Max items to return (default 10, max 200). Billed per result."
       },
       {
         "name": "cursor",
         "type": "string",
         "required": false,
-        "description": "Pagination cursor. Leave empty for the first page; then pass the nextCursor value returned in the previous response (numeric offset, e.g. 25). A null nextCursor means the end of the retrievable window (pidgets ~100)."
+        "description": "Pagination cursor. Leave empty for the first page; then pass the nextCursor value returned in the previous response (numeric offset, e.g. 25). A null nextCursor means the end of the retrievable window (~100)."
       },
       {
         "name": "cache",
@@ -3281,8 +3341,8 @@ export const ENDPOINTS: Endpoint[] = [
     "platform": "pinterest",
     "name": "Pinterest User Boards",
     "path": "/v1/pinterest/user-boards",
-    "credits": 13,
-    "costLabel": "~13 credits (0.5/result)",
+    "credits": 5,
+    "costLabel": "~5 credits (0.5/result)",
     "billOnCacheHit": false,
     "summary": "Boards on a Pinterest profile — pinCount, coverImage (474x), privacy, sections. Board followers when scoped.",
     "params": [
@@ -3296,7 +3356,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 25, max 200). Billed per result."
+        "description": "Max items to return (default 10, max 200). Billed per result."
       },
       {
         "name": "cursor",
@@ -3369,7 +3429,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 1,
     "costLabel": "1 credit",
     "billOnCacheHit": false,
-    "summary": "Get a LinkedIn post — text, author, reactions, and comments count as structured JSON.",
+    "summary": "Get a LinkedIn post — id, text, author, reactions, and comments count as structured JSON. When LinkedIn hides the post behind its sign-in prompt the call fails with 502 at 0 credits.",
     "params": [
       {
         "name": "url",
@@ -3450,8 +3510,8 @@ export const ENDPOINTS: Endpoint[] = [
     "platform": "linkedin",
     "name": "LinkedIn Search Posts",
     "path": "/v1/linkedin/search-posts",
-    "credits": 16,
-    "costLabel": "~16 credits (0.8/result)",
+    "credits": 8,
+    "costLabel": "~8 credits (0.8/result)",
     "billOnCacheHit": false,
     "summary": "Keyword search of public LinkedIn posts — offset cursor, ceiling 50.",
     "params": [
@@ -3471,13 +3531,13 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 20, max 50). Billed per result."
+        "description": "Max items to return (default 10, max 50). Billed per result."
       },
       {
         "name": "cursor",
         "type": "string",
         "required": false,
-        "description": "Pagination cursor. Leave empty for the first page; then pass the nextCursor value returned in the previous response (numeric offset, e.g. 20). A null nextCursor means the end of the list (max 50 posts)."
+        "description": "Pagination cursor. Leave empty for the first page; then pass the nextCursor value returned in the previous response (numeric offset, e.g. 10). A null nextCursor means the end of the list (max 50 posts)."
       },
       {
         "name": "cache",
@@ -3547,8 +3607,8 @@ export const ENDPOINTS: Endpoint[] = [
     "platform": "rumble",
     "name": "Rumble Channel Videos",
     "path": "/v1/rumble/channel-videos",
-    "credits": 12,
-    "costLabel": "~12 credits (0.6/result)",
+    "credits": 6,
+    "costLabel": "~6 credits (0.6/result)",
     "billOnCacheHit": false,
     "summary": "Rumble channel uploads — lean streams[{url,type}]; call video-details for rendition meta.",
     "params": [
@@ -3556,13 +3616,13 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "url",
         "type": "string",
         "required": true,
-        "description": "Rumble channel URL, e.g. https://rumble.com/c/name. The URL platform must match this endpoint's platform. Do not pass cross-platform URLs, e.g. YouTube to TikTok, Instagram to Facebook, LinkedIn to X/Twitter, or Pinterest to Rumble."
+        "description": "Rumble channel or user URL, e.g. https://rumble.com/c/name or https://rumble.com/user/name. The URL platform must match this endpoint's platform. Do not pass cross-platform URLs, e.g. YouTube to TikTok, Instagram to Facebook, LinkedIn to X/Twitter, or Pinterest to Rumble."
       },
       {
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 20, max 200). Billed per result."
+        "description": "Max items to return (default 10, max 200). Billed per result."
       },
       {
         "name": "cache",
@@ -3578,8 +3638,8 @@ export const ENDPOINTS: Endpoint[] = [
     "platform": "rumble",
     "name": "Rumble Search",
     "path": "/v1/rumble/search",
-    "credits": 12,
-    "costLabel": "~12 credits (0.6/result)",
+    "credits": 6,
+    "costLabel": "~6 credits (0.6/result)",
     "billOnCacheHit": false,
     "summary": "Rumble keyword search — same video card shape as channel-videos (type, durationSeconds + durationText, UTC publishedAt).",
     "params": [
@@ -3593,7 +3653,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 20, max 200). Billed per result."
+        "description": "Max items to return (default 10, max 200). Billed per result."
       },
       {
         "name": "cache",
@@ -3642,7 +3702,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "TikTok Shop keyword search — priced products with sold, rating/reviews, typed discount, seller id.",
+    "summary": "TikTok Shop keyword search — priced products with rating/reviews, typed discount, seller id.",
     "params": [
       {
         "name": "q",
@@ -3663,6 +3723,18 @@ export const ENDPOINTS: Endpoint[] = [
         "description": "Max items to return (default 10, max 10). Flat 2 credits per call."
       },
       {
+        "name": "sort",
+        "type": "string",
+        "required": false,
+        "description": "Order of the returned page: relevance (default, search order), price_asc, price_desc, rating, reviews, discount. Sorts only the products in this response, not TikTok's whole catalog. Products without the value come last."
+      },
+      {
+        "name": "cursor",
+        "type": "string",
+        "required": false,
+        "description": "Leave empty for the first page; then pass nextCursor from the previous response (e.g. 10). Each page is a separate call at the same price."
+      },
+      {
         "name": "cache",
         "type": "boolean",
         "required": false,
@@ -3676,7 +3748,7 @@ export const ENDPOINTS: Endpoint[] = [
     "name": "TikTok Shop Products",
     "path": "/v1/tiktok-shop/shop-products",
     "credits": 2,
-    "costLabel": "2 credits (fallback: 2.8/product, min 2)",
+    "costLabel": "2 credits (extended: 2.8/product, min 2)",
     "billOnCacheHit": false,
     "summary": "Store catalog with shopInfo (sold/followers/rating) + products priced with sold, rating, typed discount.",
     "params": [
@@ -3684,7 +3756,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "url",
         "type": "string",
         "required": true,
-        "description": "TikTok Shop store URL with numeric shop id, e.g. https://www.tiktok.com/shop/store/goli-nutrition/7495794203056835079. A slug-only /shop/store/{name} URL is a definitive 400 — TikTok's catalog SSR is keyed by shop id. Get the full URL from /v1/tiktok-shop/user-showcase or a product's seller.url. The URL platform must match this endpoint's platform. Do not pass cross-platform URLs, e.g. YouTube to TikTok, Instagram to Facebook, LinkedIn to X/Twitter, or Pinterest to Rumble."
+        "description": "TikTok Shop store URL with numeric shop id, e.g. https://www.tiktok.com/shop/store/goli-nutrition/7495794203056835079. A slug-only /shop/store/{name} URL is a definitive 400 — TikTok's store catalog is keyed by shop id. Get the full URL from /v1/tiktok-shop/user-showcase or a product's seller.url. The URL platform must match this endpoint's platform. Do not pass cross-platform URLs, e.g. YouTube to TikTok, Instagram to Facebook, LinkedIn to X/Twitter, or Pinterest to Rumble."
       },
       {
         "name": "region",
@@ -3696,7 +3768,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 20, max 200). 2 credits when served natively (limit ≤ 30); above 30, or when the native page misses, the fallback path bills 2.8 credits per product returned, rounded up, minimum 2."
+        "description": "Max items to return (default 20, max 200). 2 credits when source is native (limit ≤ 30); above 30, or when source is extended, 2.8 credits per product returned, rounded up, minimum 2."
       },
       {
         "name": "cache",
@@ -3741,10 +3813,10 @@ export const ENDPOINTS: Endpoint[] = [
     "platform": "tiktok_shop",
     "name": "TikTok Shop Product Reviews",
     "path": "/v1/tiktok-shop/product-reviews",
-    "credits": 45,
-    "costLabel": "~45 credits (2.25/result)",
+    "credits": 18,
+    "costLabel": "~18 credits (0.9/result)",
     "billOnCacheHit": false,
-    "summary": "TikTok Shop product reviews — star rating, text, SKU variant, verified purchase, country, and review photos.",
+    "summary": "TikTok Shop product reviews — star rating, text, purchased variant (skuName), verified purchase, country, and review photos when attached.",
     "params": [
       {
         "name": "url",
@@ -3759,23 +3831,35 @@ export const ENDPOINTS: Endpoint[] = [
         "description": "Max items to return (default 20, max 200). Billed per result."
       },
       {
+        "name": "rating",
+        "type": "string",
+        "required": false,
+        "description": "Only return reviews with these star ratings: a comma-separated list of values 1-5 (e.g. rating=1,2 for negative reviews). You pay only for the reviews returned. Any other value is a 400 INVALID_PARAMETER."
+      },
+      {
+        "name": "sort",
+        "type": "string",
+        "required": false,
+        "description": "Order of the returned page: leave empty for TikTok's order, or recent (newest first by createdAt). Sorts only the reviews in this response, not the product's whole review set. Reviews without a date come last."
+      },
+      {
         "name": "cache",
         "type": "boolean",
         "required": false,
         "description": "Set true to serve from the 24h response cache (0 credits on hit). Default false — always fetch fresh."
       }
     ],
-    "creditsPerResult": 2.25
+    "creditsPerResult": 0.9
   },
   {
     "tool": "tiktok_shop_user_showcase",
     "platform": "tiktok_shop",
     "name": "TikTok Shop User Showcase",
     "path": "/v1/tiktok-shop/user-showcase",
-    "credits": 45,
-    "costLabel": "~45 credits (2.25/result)",
+    "credits": 23,
+    "costLabel": "~23 credits (2.25/result)",
     "billOnCacheHit": false,
-    "summary": "Creator Shop showcase — affiliate shelf products with per-product sold, rating, typed discount, and seller name/url.",
+    "summary": "Creator Shop showcase — affiliate shelf products with price, rating and seller name/url, plus sold and discountPercent when TikTok exposes them.",
     "params": [
       {
         "name": "username",
@@ -3787,7 +3871,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 20, max 200). Billed per result."
+        "description": "Max items to return (default 10, max 200). Billed per result."
       },
       {
         "name": "cache",
@@ -3830,7 +3914,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "How many listings to return (1–200). Flat 2 credits when details=false; details=true billed as 2 + 2 per listing."
+        "description": "How many listings to return (1–200). Default 14. Flat 2 credits when details=false; details=true billed as 2 + 2 per listing. Larger limits load more of the search and take longer (up to 90 s)."
       },
       {
         "name": "minPrice",
@@ -3890,7 +3974,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "cursor",
         "type": "string",
         "required": false,
-        "description": "Opaque pagination cursor from a previous nextCursor. A cursor this endpoint did not issue is 400 INVALID_CURSOR."
+        "description": "Opaque pagination cursor from a previous nextCursor. For 10 minutes after the search the page is cut from the listings already loaded: answered at once, 0 credits, cached=true. After that, or with cache=false, the page is loaded again (2 credits). A cursor this endpoint did not issue is 400 INVALID_CURSOR."
       },
       {
         "name": "details",
@@ -4004,7 +4088,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 20, max 200). Flat 2 credits per call. Response `source` is native or extended (fetch path — not a price change)."
+        "description": "Max items to return (default 20, max 200). Flat 2 credits per call. Response `source` is native or extended (a different source is not a price change)."
       },
       {
         "name": "cache",
@@ -4058,7 +4142,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 20, max 200). Flat 2 credits per call. Response `source` is native or extended (fetch path — not a price change)."
+        "description": "Max items to return (default 20, max 200). Flat 2 credits per call. Response `source` is native or extended (a different source is not a price change)."
       },
       {
         "name": "cache",
@@ -4076,7 +4160,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "Search Meta Ad Library by keyword — active/inactive, media type, date range, platforms, cursor, and spend/impressions when Meta publishes them.",
+    "summary": "Search Meta Ad Library by keyword — active/inactive, media type, date range, platforms, cursor, and spend/impressions when Meta publishes them. Each ad has creativeHash + landingDomain; dedupe=true merges repeats.",
     "params": [
       {
         "name": "q",
@@ -4088,7 +4172,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "country",
         "type": "string",
         "required": false,
-        "description": "Two-letter ISO country code (e.g. US, GB, DE). Default US. Non-ISO codes are a definitive 400 INVALID_COUNTRY — Meta would otherwise ignore the code and search globally while echoing it back as if the filter worked."
+        "description": "Two-letter ISO country code (e.g. US, GB, DE), or ALL for every country (Meta's own value). Default US. For inactive ads prefer ALL: a single-country search can list far fewer inactive ads than ALL. Other non-ISO codes are a definitive 400 INVALID_COUNTRY — Meta would otherwise ignore the code and search globally while echoing it back as if the filter worked."
       },
       {
         "name": "limit",
@@ -4136,25 +4220,31 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "start_date",
         "type": "string",
         "required": false,
-        "description": "Only ads with delivery start on/after this date (YYYY-MM-DD)."
+        "description": "Only ads shown (delivered) on or after this date (YYYY-MM-DD). Delivery-date window, not a start-date filter: an ad that started earlier but was still running in the range is included."
       },
       {
         "name": "end_date",
         "type": "string",
         "required": false,
-        "description": "Only ads with delivery start on/before this date (YYYY-MM-DD)."
+        "description": "Only ads shown (delivered) on or before this date (YYYY-MM-DD)."
       },
       {
         "name": "cursor",
         "type": "string",
         "required": false,
-        "description": "Pagination cursor from a previous nextCursor. Pages through the current Meta HTML result batch."
+        "description": "Pagination cursor from a previous nextCursor. Pages through the current result batch."
       },
       {
         "name": "trim",
         "type": "boolean",
         "required": false,
         "description": "When true, omit cards/images/videos typed arrays (media[] stays). Captapi payloads are already lean vs Meta nested snapshots."
+      },
+      {
+        "name": "dedupe",
+        "type": "boolean",
+        "required": false,
+        "description": "When true, ads with the same creativeHash (same copy, headline and landing domain) collapse into one row, the first in library order, with duplicateIds[] (every ad id in the group) and duplicateCount (group size). Duplicates are merged only among the ads this request fetched (retrievableCount). Ads from another request or from library pages past this batch are not compared, so the same creative can appear again there. Default false: every ad is its own row and no duplicate fields are added. Same price."
       },
       {
         "name": "cache",
@@ -4172,7 +4262,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "Ads for one Meta page — active by default, cursor through the HTML batch, same envelope as /facebook/search.",
+    "summary": "Ads for one Meta page — active by default, Meta's top-by-impressions order, sort_by and date window, same envelope as /facebook/search. Each ad has creativeHash + landingDomain; dedupe=true merges repeats.",
     "params": [
       {
         "name": "url",
@@ -4184,13 +4274,13 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "country",
         "type": "string",
         "required": false,
-        "description": "Two-letter ISO country code. Default US. Non-ISO codes are a definitive 400 INVALID_COUNTRY."
+        "description": "Two-letter ISO country code, or ALL for every country (Meta's own value). Default US. For inactive ads prefer ALL: a single-country search can list far fewer inactive ads than ALL. Other non-ISO codes are a definitive 400 INVALID_COUNTRY."
       },
       {
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 20, max 200). Flat 2 credits per call on the native path; the extended fallback bills per returned ad."
+        "description": "Max items to return (default 20, max 200). Flat 2 credits per call when source is native; when source is extended it bills per returned ad."
       },
       {
         "name": "status",
@@ -4199,10 +4289,34 @@ export const ENDPOINTS: Endpoint[] = [
         "description": "Ad delivery status: ACTIVE (default), INACTIVE, or ALL. Use ACTIVE for \"what are they running now?\"."
       },
       {
+        "name": "sort_by",
+        "type": "string",
+        "required": false,
+        "description": "Meta sort mode: total_impressions or relevancy_monthly_grouped. Omit for Meta's default ranking (top ads by impressions first)."
+      },
+      {
+        "name": "start_date",
+        "type": "string",
+        "required": false,
+        "description": "Only ads shown (delivered) on or after this date (YYYY-MM-DD). Delivery-date window, not a start-date filter: an ad that started earlier but was still running in the range is included."
+      },
+      {
+        "name": "end_date",
+        "type": "string",
+        "required": false,
+        "description": "Only ads shown (delivered) on or before this date (YYYY-MM-DD)."
+      },
+      {
         "name": "cursor",
         "type": "string",
         "required": false,
-        "description": "Pagination cursor from a previous nextCursor. Pages through the current Meta HTML result batch."
+        "description": "Pagination cursor from a previous nextCursor. Pages through the current result batch."
+      },
+      {
+        "name": "dedupe",
+        "type": "boolean",
+        "required": false,
+        "description": "When true, ads with the same creativeHash (same copy, headline and landing domain) collapse into one row, the first in library order, with duplicateIds[] (every ad id in the group) and duplicateCount (group size). Duplicates are merged only among the ads this request fetched (retrievableCount). Ads from another request or from library pages past this batch are not compared, so the same creative can appear again there. Default false: every ad is its own row and no duplicate fields are added. Same price."
       },
       {
         "name": "cache",
@@ -4256,7 +4370,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "One Meta ad by ID — same creative as search, plus delivery breakdowns when Meta publishes them. Flat 2 credits.",
+    "summary": "One Meta ad by ID — same creative as search (creativeHash, landingDomain included), plus EU transparency data for EU-delivered ads. Flat 2 credits.",
     "params": [
       {
         "name": "url",
@@ -4275,18 +4389,18 @@ export const ENDPOINTS: Endpoint[] = [
   {
     "tool": "facebook_ad_library_ad_transcript",
     "platform": "facebook_ad_library",
-    "name": "Facebook Ad Copy",
+    "name": "Facebook Ad Transcript",
     "path": "/v1/ad-library/facebook/ad-transcript",
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "Written creative copy from a Meta ad — headline, body, CTA, landing URL. Not a speech transcript.",
+    "summary": "Speech transcript of a Meta video ad, with the ad's written copy. Music-only ads return speechDetected false.",
     "params": [
       {
         "name": "url",
         "type": "string",
         "required": true,
-        "description": "Meta Ad Library ad URL or ad ID. Returns the ad's written copy — headline, body text, CTA and landing URL. Meta does not expose ad audio, so this is not a speech transcript. The URL platform must match this endpoint's platform. Do not pass cross-platform URLs, e.g. YouTube to TikTok, Instagram to Facebook, LinkedIn to X/Twitter, or Pinterest to Rumble."
+        "description": "Meta Ad Library ad URL or ad ID of a video ad. The URL platform must match this endpoint's platform. Do not pass cross-platform URLs, e.g. YouTube to TikTok, Instagram to Facebook, LinkedIn to X/Twitter, or Pinterest to Rumble."
       },
       {
         "name": "cache",
@@ -4301,16 +4415,16 @@ export const ENDPOINTS: Endpoint[] = [
     "platform": "tiktok_ad_library",
     "name": "TikTok Ad Library Search",
     "path": "/v1/ad-library/tiktok/search",
-    "credits": 2,
-    "costLabel": "2 credits (5 via fallback path)",
+    "credits": 5,
+    "costLabel": "5 credits (2 when source is native)",
     "billOnCacheHit": false,
-    "summary": "Search TikTok Commercial Content Library — relevance-filtered, uniform null schema (2 credits native, 5 via fallback).",
+    "summary": "Search TikTok Commercial Content Library by advertiser or brand name — uniform null schema (5 credits while source is extended, 2 native).",
     "params": [
       {
         "name": "q",
         "type": "string",
         "required": true,
-        "description": "Keyword or advertiser to search TikTok Commercial Content Library (min 2 characters)."
+        "description": "Advertiser or brand name to look up in TikTok Commercial Content Library (min 2 characters)."
       },
       {
         "name": "country",
@@ -4322,13 +4436,13 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "match",
         "type": "string",
         "required": false,
-        "description": "Keyword token mode: \"any\" (default, OR whole-word) or \"all\" (AND). hair ≠ wheelchair. Literal hits lead; already-fetched SERP ads fill behind them up to limit (matchedFrom [] = ranked fill). Empty results are free."
+        "description": "Keyword token mode: \"any\" (default, OR whole-word) or \"all\" (AND). hair ≠ wheelchair. Only ads that match are returned; when none match, ads is an empty list at 0 credits."
       },
       {
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 20, max 200). Does not change the price: 2 credits native, 5 via the fallback path, 0 when empty."
+        "description": "Max items to return (default 20, max 200). While source is extended, one call returns one page of up to 12 ads, so a higher limit does not return more. Does not change the price: 5 credits when source is extended, 2 when source is native, 0 when empty."
       },
       {
         "name": "cache",
@@ -4346,19 +4460,19 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "TikTok Creative Center Top Ads — one ~20-row leaderboard page, not a library search (flat 2; ~1/ad on the fallback path).",
+    "summary": "TikTok Creative Center Top Ads — one ~20-row leaderboard page; q filters that page locally, it is not a search (flat 2; ~1/ad when source is extended).",
     "params": [
       {
         "name": "q",
         "type": "string",
         "required": false,
-        "description": "Optional keyword that ranks the one ~20-row leaderboard page — not a library search. Case-insensitive whole-word hits on title/brandName/industry/objective (hair ≠ wheelchair) come first; the rest of TikTok's keyword-ranked page follows as fill (matchedFrom [] on those ads, rankedFill in the envelope). There is no tags field. advertiser.name is often null in the default US market. Envelope candidatesScanned is the pre-filter pool size. For a known advertiser, use /tiktok/ad-details by ad id."
+        "description": "Optional local filter over the one ~20-row Top Ads page — not a search, and not sent to TikTok. Case-insensitive whole-word hits on title/brandName/industry/objective (hair ≠ wheelchair) come first; the rest of the page follows as fill (matchedFrom [] on those ads, rankedFill in the envelope). When nothing matches, ads[] is the unfiltered page and the call is 0 credits. There is no tags field. advertiser.name is often null in the default US market. Envelope candidatesScanned is the pre-filter pool size."
       },
       {
         "name": "match",
         "type": "string",
         "required": false,
-        "description": "Keyword token mode: \"any\" (default, OR) or \"all\" (AND). Zero whole-word hits still return TikTok's keyword-ranked page as matchBasis=ranked (literalMatches=0)."
+        "description": "Keyword token mode: \"any\" (default, OR) or \"all\" (AND). Zero whole-word hits return the unfiltered page as matchBasis=ranked (literalMatches=0) at 0 credits."
       },
       {
         "name": "country",
@@ -4394,13 +4508,13 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "adFormat",
         "type": "string",
         "required": false,
-        "description": "Optional format filter: spark or non_spark. Served only by the extended fetcher — while it is disabled, adFormat returns 503 filter_unavailable (retryable false, not billed). Omit adFormat for the native leaderboard."
+        "description": "Optional format filter: spark or non_spark. Available only when source is extended — while that is disabled, adFormat returns 503 filter_unavailable (retryable false, not billed). Omit adFormat for the native leaderboard."
       },
       {
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 20, max 20). One Creative Center leaderboard page is ~20 rows; limit only trims that pool — it cannot scan more candidates. Flat 2 credits on the native path; the fallback path ~1 credit per returned ad (min 2)."
+        "description": "Max items to return (default 20, max 20). One Creative Center leaderboard page is ~20 rows; limit only trims that pool — it cannot scan more candidates. Flat 2 credits when source is native; ~1 credit per returned ad (min 2) when source is extended."
       },
       {
         "name": "cache",
@@ -4526,7 +4640,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "creative_id",
         "type": "string",
         "required": true,
-        "description": "Google Ads Transparency URL containing AR... advertiser and CR... creative IDs. A creative that does not exist under the advertiser is a definitive 404 AD_NOT_FOUND (upstream answered) — 503 is reserved for actual transport failures."
+        "description": "Google Ads Transparency URL containing AR... advertiser and CR... creative IDs. A creative that does not exist under the advertiser is a definitive 404 AD_NOT_FOUND (Google answered) — 503 is reserved for actual transport failures."
       },
       {
         "name": "country",
@@ -4586,7 +4700,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "LinkedIn publishes run dates, impressions and targeting only on a subset of creatives. Search is the SERP card; source is native.",
+    "summary": "LinkedIn publishes run dates, impressions and targeting only on a subset of creatives. Search is the result card; source is native.",
     "params": [
       {
         "name": "q",
@@ -4652,7 +4766,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 20, max 200). One LinkedIn SERP page is ~25 cards — when limit is higher, further pages are pulled automatically within the request's time budget, so limit=50 fills to 50 when LinkedIn has the ads (hasMore + nextCursor cover the rest). Flat 2 credits per call on the native path; the extended fallback bills ~3.5 credits per returned ad. Response `source` is native or extended so you can see which price applied."
+        "description": "Max items to return (default 20, max 200). One LinkedIn SERP page is ~25 cards — when limit is higher, further pages are pulled automatically within the request's time budget, so limit=50 fills to 50 when LinkedIn has the ads (hasMore + nextCursor cover the rest). Flat 2 credits per call when source is native; ~3.5 credits per returned ad when source is extended. Response `source` is native or extended so you can see which price applied."
       },
       {
         "name": "cache",
@@ -4757,8 +4871,8 @@ export const ENDPOINTS: Endpoint[] = [
     "platform": "github",
     "name": "GitHub Repositories",
     "path": "/v1/github/repositories",
-    "credits": 12,
-    "costLabel": "~12 credits (0.4/result)",
+    "credits": 4,
+    "costLabel": "~4 credits (0.4/result)",
     "billOnCacheHit": false,
     "summary": "List a user's repos with sort/direction/type — opaque Link cursor (~0.4/repo).",
     "params": [
@@ -4790,7 +4904,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 30, max 100). Billed per result."
+        "description": "Max items to return (default 10, max 100). Billed per result."
       },
       {
         "name": "cursor",
@@ -4812,8 +4926,8 @@ export const ENDPOINTS: Endpoint[] = [
     "platform": "github",
     "name": "GitHub Pull Requests",
     "path": "/v1/github/pull-requests",
-    "credits": 12,
-    "costLabel": "~12 credits (0.4/result)",
+    "credits": 4,
+    "costLabel": "~4 credits (0.4/result)",
     "billOnCacheHit": false,
     "summary": "List repo PRs — draft, labels, author{}, head/base, opaque Link cursor (state echoed).",
     "params": [
@@ -4833,7 +4947,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 30, max 100). Billed per result."
+        "description": "Max items to return (default 10, max 100). Billed per result."
       },
       {
         "name": "cursor",
@@ -4855,8 +4969,8 @@ export const ENDPOINTS: Endpoint[] = [
     "platform": "github",
     "name": "GitHub Activity",
     "path": "/v1/github/activity",
-    "credits": 12,
-    "costLabel": "~12 credits (0.4/result)",
+    "credits": 4,
+    "costLabel": "~4 credits (0.4/result)",
     "billOnCacheHit": false,
     "summary": "Public events with typed payload (Push commits/ref, PR/issue action) — 90-event ceiling.",
     "params": [
@@ -4870,7 +4984,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max items to return (default 30, max 90). Billed per result."
+        "description": "Max items to return (default 10, max 90). Billed per result."
       },
       {
         "name": "cursor",
@@ -5239,7 +5353,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "raw",
         "type": "boolean",
         "required": false,
-        "description": "Include the upstream GraphQL payload as data.raw. Default false — omit unless you need fields not in the normalized shape (~80% of the old response body)."
+        "description": "Include the platform's raw payload as data.raw. Default false — omit unless you need fields not in the normalized shape."
       },
       {
         "name": "cache",
@@ -5269,7 +5383,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "raw",
         "type": "boolean",
         "required": false,
-        "description": "Include the upstream GraphQL payload as data.raw. Default false — getTrack embeds bulky artist discography."
+        "description": "Include the platform's raw payload as data.raw. Default false — the raw track payload embeds a bulky artist discography."
       },
       {
         "name": "cache",
@@ -5299,7 +5413,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "raw",
         "type": "boolean",
         "required": false,
-        "description": "Include the upstream GraphQL payload as data.raw. Default false — omit unless you need fields not in the normalized shape."
+        "description": "Include the platform's raw payload as data.raw. Default false — omit unless you need fields not in the normalized shape."
       },
       {
         "name": "cache",
@@ -5341,7 +5455,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "raw",
         "type": "boolean",
         "required": false,
-        "description": "Include per-result upstream payload as results[].raw. Default false. Pathfinder GraphQL vs fallback-path shapes differ — see FAQ."
+        "description": "Include the per-result raw payload as results[].raw. Default false. Raw shapes can differ between responses — see FAQ."
       },
       {
         "name": "cache",
@@ -5407,7 +5521,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "raw",
         "type": "boolean",
         "required": false,
-        "description": "Include slimmed per-episode upstream payload as episodes[].raw. Default false. visualIdentity / playedState / podcastV2 are never included."
+        "description": "Include slimmed per-episode Spotify payload as episodes[].raw. Default false. visualIdentity / playedState / podcastV2 are never included."
       },
       {
         "name": "cache",
@@ -5455,7 +5569,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "Artist track list — opaque cursor, native-window when the api-v2 page ends (2 credits; empty is 0).",
+    "summary": "Artist track list — opaque cursor, native-window when SoundCloud's page ends (2 credits; empty is 0).",
     "params": [
       {
         "name": "url",
@@ -5521,7 +5635,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 1,
     "costLabel": "1 credit",
     "billOnCacheHit": false,
-    "summary": "Link-in-bio → creator graph: typed links, socialAccounts{} that feed TikTok/Instagram/Spotify/SoundCloud, email, verticals. Flat 1 credit.",
+    "summary": "Public Linktree page — every link with its title, type and url, connected social profiles and verticals. Flat 1 credit.",
     "params": [
       {
         "name": "url",
@@ -5575,7 +5689,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 1,
     "costLabel": "1 credit",
     "billOnCacheHit": false,
-    "summary": "Prominent public Truth Social profiles — isPrivate/bot/group, CP-F counts, avatar/banner. Flat 1 credit.",
+    "summary": "Prominent public Truth Social profiles — isPrivate/bot/group, approximate-count flags, avatar/banner. Flat 1 credit.",
     "params": [
       {
         "name": "url",
@@ -5611,7 +5725,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max posts to return (default 20, max 80). Truth Social's statuses page is ~20 items — a full page returns nextCursor. On the extended path hasMore can be true with nextCursor null (truncatedReason=single_page_only). Flat 2 credits."
+        "description": "Max posts to return (default 20, max 80). Truth Social's statuses page is ~20 items — a full page returns nextCursor. When source is extended, hasMore can be true with nextCursor null (truncatedReason=single_page_only). Flat 2 credits."
       },
       {
         "name": "cursor",
@@ -5937,8 +6051,8 @@ export const ENDPOINTS: Endpoint[] = [
     "platform": "kwai",
     "name": "Kwai User Posts",
     "path": "/v1/kwai/user-posts",
-    "credits": 20,
-    "costLabel": "~20 credits (1/result)",
+    "credits": 10,
+    "costLabel": "~10 credits (1/result)",
     "billOnCacheHit": false,
     "summary": "Kwai profile posts — caption (\"\" when none), engagement, mp4 + transcript (~1 credit/post).",
     "params": [
@@ -5952,7 +6066,7 @@ export const ENDPOINTS: Endpoint[] = [
         "name": "limit",
         "type": "number",
         "required": false,
-        "description": "Max posts to return (1–200). Default 20. ~1 credit per post returned (min 2)."
+        "description": "Max posts to return (1–200). Default 10. ~1 credit per post returned (min 2)."
       },
       {
         "name": "cursor",
@@ -6121,7 +6235,7 @@ export const ENDPOINTS: Endpoint[] = [
     "credits": 2,
     "costLabel": "2 credits",
     "billOnCacheHit": false,
-    "summary": "Local businesses from a Maps search — name, address, phone, website, rating, hours, place id. Flat 2 credits. No emails.",
+    "summary": "Local businesses from a Maps search — name, address, phone, website, rating, hours, place id. Flat 2 credits. Add enrich=contacts for role emails and socials from each website.",
     "params": [
       {
         "name": "q",
@@ -6154,19 +6268,65 @@ export const ENDPOINTS: Endpoint[] = [
         "description": "Max businesses to return (default 20, max 100). Not a page cursor — there is no next page. Flat 2 credits per call; zero businesses is 0 credits."
       },
       {
+        "name": "enrich",
+        "type": "string",
+        "required": false,
+        "description": "Set to contacts to add a contacts object (role emails, E.164 phones, social profiles, contactPageUrl, blockedByRobots) to each business that has a website. limit is at most 50 with enrich=contacts. +1 credit per distinct domain where contacts are found; 0 for the rest. Omit for the plain search."
+      },
+      {
         "name": "cache",
         "type": "boolean",
         "required": false,
         "description": "Set true to serve from the 24h response cache (0 credits on hit). Default false — always fetch fresh."
       }
     ]
+  },
+  {
+    "tool": "website_contacts",
+    "platform": "website",
+    "name": "Website Contacts",
+    "path": "/v1/website/contacts",
+    "credits": 1,
+    "costLabel": "1 credit",
+    "billOnCacheHit": false,
+    "summary": "Business website → role emails, E.164 phones, social profiles. 1 credit when something is found, 0 when not.",
+    "params": [
+      {
+        "name": "url",
+        "type": "string",
+        "required": true,
+        "description": "Business website or bare domain, for example https://atxfamilydental.com or atxfamilydental.com (https:// is added). Social profile URLs are not accepted here."
+      },
+      {
+        "name": "cache",
+        "type": "boolean",
+        "required": false,
+        "description": "Set true to use the 24h cache (0 credits on hit). Default false."
+      }
+    ]
   }
 ];
 
-/** Agent-facing description — price matches the docs badge, not a stale per-result guess. */
+/** Default `limit` parsed from the limit param description ("default N"), if any. */
+export function defaultLimit(e: Endpoint): number | undefined {
+  const limit = e.params.find((p) => p.name === "limit");
+  const m = limit ? /default (\d+)/i.exec(limit.description) : null;
+  return m ? Number(m[1]) : undefined;
+}
+
+/**
+ * Agent-facing description — price matches the docs badge, not a stale per-result guess.
+ * Per-result tools lead with the cost at the default limit.
+ */
 export function describe(e: Endpoint): string {
   const cache = e.billOnCacheHit
     ? "Successful calls bill even on cache hits."
     : "Pass cache=true for a free 24h cache hit (default always fresh).";
-  return `${e.summary} Costs ${e.costLabel}. Empty results and failures are never charged. ${cache}`;
+  let lead = "";
+  if (e.creditsPerResult) {
+    const def = defaultLimit(e);
+    const limitPart = def !== undefined ? `limit ${def}; ` : "";
+    lead = `Default ~${e.credits} credits (${limitPart}${e.creditsPerResult}/result). `;
+  }
+  return `${lead}${e.summary} Costs ${e.costLabel}. Empty results and failures are never charged. ${cache}`;
 }

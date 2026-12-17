@@ -3,7 +3,7 @@
   "name": "io.github.CDCStream/captapi",
   "title": "Captapi",
   "description": "Public social media data: profiles, posts, comments, transcripts and ad libraries, 30+ platforms.",
-  "version": "0.5.1",
+  "version": "0.7.2",
   "websiteUrl": "https://captapi.com",
   "repository": {
     "url": "https://github.com/CDCStream/captapi-mcp",
@@ -14,7 +14,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@captapi/mcp",
-      "version": "0.5.0",
+      "version": "0.7.2",
       "transport": {
         "type": "stdio"
       },
@@ -28,6 +28,11 @@
         {
           "name": "CAPTAPI_BASE_URL",
           "description": "Override the Captapi API base URL (default https://api.captapi.com).",
+          "isRequired": false
+        },
+        {
+          "name": "CAPTAPI_PLATFORMS",
+          "description": "Comma-separated platform ids to load, e.g. instagram,tiktok (default: all platforms).",
           "isRequired": false
         }
       ]
